@@ -1,0 +1,32 @@
+name: Live wire
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['wire/**', '.github/workflows/wire.yml']
+permissions:
+  contents: write
+concurrency:
+  group: wire
+  cancel-in-progress: true
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the feeds
+        run: |
+          mkdir -p out
+          if git fetch -q --depth 1 origin data; then git show FETCH_HEAD:wire.json > old.json || true; fi
+          python3 -I wire/wire.py old.json out/wire.json
+      - name: Save to the data branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b data
+          git add wire.json
+          git -c user.name="Macro Terminal" -c user.email="noreply@github.com" commit -qm "Update the wire"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
