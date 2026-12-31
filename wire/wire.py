@@ -11,12 +11,13 @@ F=[('CNBC','https://www.cnbc.com/id/100003114/device/rss/rss.html'),('CNBC','htt
 ('BLS','https://www.bls.gov/feed/bls_latest.rss'),('BEA','https://apps.bea.gov/rss/rss.xml'),('ECB','https://www.ecb.europa.eu/rss/press.html'),
 ('Bank of England','https://www.bankofengland.co.uk/rss/news'),('EIA','https://www.eia.gov/rss/press_rss.xml')]
 W=lambda p,s:re.search(r'\b(?:'+p+r')\b',s,re.I)
-C=[('US',r'US|American|U\.S\.|United States|Fed|FOMC|Federal Reserve|Trump|White House|Treasury|Treasuries|Dow|Nasdaq|S&P|Wall Street|Dallas Fed|Case-Shiller'),('Iran','Iran|Iranian|Tehran|Hormuz'),('Israel','Israel|Israeli|Gaza'),('Russia','Russia|Russian|Moscow|Putin'),('Ukraine','Ukraine|Kyiv'),('China','China|Chinese|PBOC|Beijing|Hong Kong|Yuan'),('Japan','Japan|Japanese|BOJ|Yen|Tokyo'),('Euro area','ECB|Eurozone|Euro area|Germany|German|France|French|Spain|Italy|EU'),('UK',r'UK|U\.K\.|Britain|British|BOE|Bank of England'),('Canada','Canada|Canadian|BOC'),('Australia','Australia|Australian|RBA'),('India','India|Indian|RBI'),('Cuba','Cuba|Cuban'),('Venezuela','Venezuela'),('Taiwan','Taiwan')]
-FED=r'Fed|FOMC|Federal Reserve|rate hikes?|rate cuts?|interest rates?|Powell|Warsh'
-PRE=r'ahead of|awaits?|await|preview|eyes?|looms?|what to expect|week ahead'
-MOVE=r'Price Forecast|Price Analysis|price today|Forex Today|wrap|USD/[A-Z]{3}|[A-Z]{3}/USD|[A-Z]{3}/JPY'
+C=[('US',r'(?-i:US)|American|U\.S\.|United States|(?-i:Fed)|FOMC|Federal Reserve|Trump|White House|Treasury|Treasuries|Dow|Nasdaq|S&P|Wall Street|Dallas Fed|Case-Shiller'),('Iran','Iran|Iranian|Tehran|Hormuz'),('Israel','Israel|Israeli|Gaza'),('Russia','Russia|Russian|Moscow|Putin'),('Ukraine','Ukraine|Kyiv'),('China','China|Chinese|PBOC|Beijing|Hong Kong|Yuan'),('Japan','Japan|Japanese|BOJ|Yen|Tokyo'),('Euro area','ECB|Eurozone|Euro area|Germany|German|France|French|Spain|Italy|EU'),('UK',r'UK|U\.K\.|Britain|British|BOE|Bank of England'),('Canada','Canada|Canadian|BOC'),('Australia','Australia|Australian|RBA'),('India','India|Indian|RBI'),('Cuba','Cuba|Cuban'),('Venezuela','Venezuela'),('Taiwan','Taiwan')]
+FED=r'(?-i:Fed)|FOMC|Federal Reserve|rate hikes?|rate cuts?|interest rates?|Powell|Warsh'
+SOFT=r"^(?:how|why|what|will|who|where|can|is|inside)\b|could mean|raises? stakes|stakes|implications|judge|court|racism|spar|diplomats|neighbou?rhood|flights?|crypto|bitcoin|POWs?|swap|analysis|opinion|explain\w*|denies|condemns?|claims?|patience|anniversary|tested|newsletter"
+PRE=r'clues|ahead of|awaits?|await|preview|eyes?|looms?|what to expect|week ahead'
+MOVE=r'shrug off|shares (?:advance|fall|rise|slip|sink)|yields? (?:inch|move|rise|fall|slip|climb|edge|extend)\w*|stocks (?:slip|slide|rise|fall|climb|drop|gain)|Price Forecast|Price Analysis|price today|Forex Today|wrap|USD/[A-Z]{3}|[A-Z]{3}/USD|[A-Z]{3}/JPY'
 ESC=r'strikes?|airstrikes?|attacks?|attacked|invasion|invades?|missiles?|war|blockade|explosions?|seized?|escalat\w+|hit|hits|hitting|drones?'
-PEACE=r'ceasefire|truce|peace (?:deal|talks|agreement)|de-escalat\w+|nuclear deal'
+PEACE=r'ceasefire|(?<!trade )truce|peace (?:deal|talks|agreement)|de-escalat\w+|nuclear deal'
 GEO={'US','Iran','Israel','Russia','Ukraine','China','Taiwan','Cuba','Venezuela'};OILY={'Iran','Israel','Russia','Venezuela'}
 def read(t,src):
     # returns level, per-asset direction, one-line reason
@@ -37,8 +38,9 @@ def read(t,src):
     elif src=='Federal Reserve':
         big=W(r'FOMC|minutes|discount rate|monetary policy|economic projections',t);lv='High' if big else 'Low';why='Official Fed release on rates. Read the text before taking a side.' if big else 'Fed release on bank rules, not on rates.'
     elif esc or (W(PEACE,t) and set(co)&GEO):
-        p=W(PEACE,t);both=(esc and p) or neg;lv='High' if set(co)&{'US','Iran','Israel','Taiwan','Russia'} else 'Medium'
-        if both:why='War or peace news, but the headline gives no clear direction.'
+        soft=bool(re.search(SOFT,t,re.I));p=W(PEACE,t);both=(esc and p) or neg or soft;lv='High' if set(co)&{'US','Iran','Israel','Taiwan','Russia'} else 'Medium'
+        if soft or (p and W(r'possible|hopes?|may|could',t)):lv='Medium'
+        if both:why='About a conflict, but the headline is not a clear new event.'
         elif p:d={'gold':'Bearish','us100':'Bullish','us30':'Bullish'};why='Less war risk usually takes safe-haven demand off gold.'
         else:d={'gold':'Bullish','us100':'Bearish','us30':'Bearish'};why='War risk usually helps gold and hurts stocks. Higher yields can cancel it.'
         if set(co)&OILY and not both:d['wti']='Bearish' if p else 'Bullish'
