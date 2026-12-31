@@ -1,3 +1,2 @@
 User-agent: *
 Allow: /
-Sitemap: https://khouiliyahyatawjihtechno-rgb.github.io/omino123.github.io/sitemap.xml
