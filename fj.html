@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinancialJuice headlines</title><style>html,body{margin:0;height:100%;background:#0f0f18;color:#8f8fa3;font:14px/1.5 system-ui,sans-serif;color-scheme:dark}#m{padding:18px}a{color:#b79cff}</style></head><body><p id="m">Loading FinancialJuice…</p><div id="financialjuice-news-widget-container"></div>
+<script>
+const m=document.getElementById("m"),fail=()=>{m.innerHTML='The FinancialJuice widget did not load. <a href="https://www.financialjuice.com/home" target="_blank" rel="noopener">Open their site</a>'};
+const s=document.createElement("script");s.id="FJ-Widgets";s.src="https://feed.financialjuice.com/widgets/widgets.js?r="+Math.floor(Math.random()*1e4);s.onerror=fail;
+s.onload=()=>{try{new window.FJWidgets.createWidget({container:"financialjuice-news-widget-container",mode:"Dark",width:"100%",height:innerHeight+"px",backColor:"0f0f18",fontColor:"ececf4",widgetType:"NEWS"});m.remove()}catch{fail()}};document.head.appendChild(s);
+</script></body></html>
