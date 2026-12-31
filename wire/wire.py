@@ -27,12 +27,14 @@ F=[('Bloomberg', 'https://feeds.bloomberg.com/markets/news.rss'),
 ('BLS','https://www.bls.gov/feed/bls_latest.rss'),('BEA','https://apps.bea.gov/rss/rss.xml'),('ECB','https://www.ecb.europa.eu/rss/press.html'),
 ('Bank of England','https://www.bankofengland.co.uk/rss/news'),('EIA','https://www.eia.gov/rss/press_rss.xml')]
 W=lambda p,s:re.search(r'\b(?:'+p+r')\b',s,re.I)
-C=[('US',r'(?-i:US)|American|U\.S\.|United States|(?-i:Fed)|FOMC|Federal Reserve|Trump|White House|Treasury|Treasuries|Dow|Nasdaq|S&P|Wall Street|Dallas Fed|Case-Shiller'),('Iran','Iran|Iranian|Tehran|Hormuz'),('Israel','Israel|Israeli|Gaza'),('Russia','Russia|Russian|Moscow|Putin'),('Ukraine','Ukraine|Kyiv'),('China','China|Chinese|PBOC|Beijing|Hong Kong|Yuan'),('Japan','Japan|Japanese|BOJ|Yen|Tokyo'),('Euro area','ECB|Eurozone|Euro area|Germany|German|France|French|Spain|Italy|EU'),('UK',r'UK|U\.K\.|Britain|British|BOE|Bank of England'),('Canada','Canada|Canadian|BOC'),('Australia','Australia|Australian|RBA'),('India','India|Indian|RBI'),('Cuba','Cuba|Cuban'),('Venezuela','Venezuela'),('Taiwan','Taiwan')]
+C=[('US',r'(?-i:US)|American|U\.S\.|United States|(?-i:Fed)|FOMC|Federal Reserve|Trump|White House|Treasury|Treasuries|Dow|Nasdaq|S&P|Wall Street|Dallas Fed|Case-Shiller'),('Iran','Iran|Iranian|Tehran|Hormuz'),('Israel','Israel|Israeli|Gaza'),('Russia','Russia|Russian|Moscow|Putin'),('Ukraine','Ukraine|Kyiv'),('China','China|Chinese|PBOC|Beijing|Hong Kong|Yuan'),('Japan','Japan|Japanese|BOJ|Yen|Tokyo'),('Euro area','ECB|Eurozone|Euro area|Germany|German|France|French|Spain|Spanish|Italy|Italian|EU'),('UK',r'UK|U\.K\.|Britain|British|BOE|Bank of England'),('Canada','Canada|Canadian|BOC'),('Australia','Australia|Australian|RBA'),('India','India|Indian|RBI'),('Cuba','Cuba|Cuban'),('Venezuela','Venezuela'),('Taiwan','Taiwan|Taiwanese'),('South Korea','South Korea|Korean|BOK|Seoul|Kospi'),('Turkey','Turkey|Turkish'),('Mexico','Mexico|Mexican'),('Brazil','Brazil|Brazilian'),('Switzerland','Swiss|Switzerland|SNB'),('New Zealand','New Zealand|RBNZ'),('Argentina','Argentina'),('South Africa','South Africa'),('Indonesia','Indonesia|Indonesian'),('Nigeria','Nigeria'),('Saudi Arabia','Saudi|OPEC'),('Syria','Syria|Syrian'),('Lebanon','Lebanon'),('Iraq','Iraq|Iraqi')]
+ACT=r"strikes|attacks|hits|launch\w*|fires|invades|seizes|kills?|killed|explodes?|catch fire|blockades?|steps up strikes|strike hit|under attack|declares war|more strikes|shoots down|bombs?|bombed|bombs"
+POSS=r"['’]s? (?:\w+ )?(?:strikes?|attacks?|war)|after .*(?:strikes?|attacks?)|has made it|biggest news|decades|agenda|threatens the"
 FED=r'(?-i:Fed)|FOMC|Federal Reserve|rate hikes?|rate cuts?|interest rates?|Powell|Warsh'
-SOFT=r"^(?:how|why|what|will|who|where|can|is|inside)\b|could mean|raises? stakes|stakes|implications|judge|court|racism|spar|diplomats|neighbou?rhood|flights?|crypto|bitcoin|POWs?|swap|analysis|opinion|explain\w*|denies|condemns?|claims?|patience|anniversary|tested|newsletter"
-PRE=r'clues|ahead of|awaits?|await|preview|eyes?|looms?|what to expect|week ahead'
-MOVE=r'shrug off|shares (?:advance|fall|rise|slip|sink)|yields? (?:inch|move|rise|fall|slip|climb|edge|extend)\w*|stocks (?:slip|slide|rise|fall|climb|drop|gain)|Price Forecast|Price Analysis|price today|Forex Today|wrap|USD/[A-Z]{3}|[A-Z]{3}/USD|[A-Z]{3}/JPY'
-ESC=r'strikes?|airstrikes?|attacks?|attacked|invasion|invades?|missiles?|war|blockade|explosions?|seized?|escalat\w+|hit|hits|hitting|drones?'
+SOFT=r"^(?:how|why|what|will|who|where|can|is|inside)\b|could mean|raises? stakes|stakes|implications|judge|court|racism|spar|diplomats|neighbou?rhood|flights?|crypto|bitcoin|POWs?|swap|analysis|opinion|explain\w*|denies|condemns?|claims?|patience|opinion \||credit-card|anniversary|tested|newsletter"
+PRE=r'clues|watch|insight|ahead of|awaits?|await|preview|eyes?|looms?|what to expect|week ahead'
+MOVE=r'worst year|set for|market news|markets wrap|stocks (?:down|close|mixed|fell|rose)|down sharply|settles?|gold (?:dips|drops)|shrug off|shares (?:advance|fall|rise|slip|sink)|yields? (?:inch|move|rise|fall|slip|climb|edge|extend)\w*|stocks (?:slip|slide|rise|fall|climb|drop|gain)|Price Forecast|Price Analysis|price today|Forex Today|wrap|USD/[A-Z]{3}|[A-Z]{3}/USD|[A-Z]{3}/JPY'
+ESC=r'strikes?|airstrikes?|attacks?|attacked|invasion|invades?|missiles?|war|blockade|explosions?|explodes?|seized?|escalat\w+|hit|hits|hitting|drones?'
 PEACE=r'ceasefire|(?<!trade )truce|peace (?:deal|talks|agreement)|de-escalat\w+|nuclear deal'
 GEO={'US','Iran','Israel','Russia','Ukraine','China','Taiwan','Cuba','Venezuela'};OILY={'Iran','Israel','Russia','Venezuela'}
 def read(t,src):
@@ -54,18 +56,19 @@ def read(t,src):
     elif src=='Federal Reserve':
         big=W(r'FOMC|minutes|discount rate|monetary policy|economic projections',t);lv='High' if big else 'Low';why='Official Fed release on rates. Read the text before taking a side.' if big else 'Fed release on bank rules, not on rates.'
     elif esc or (W(PEACE,t) and set(co)&GEO):
-        soft=bool(re.search(SOFT,t,re.I));p=W(PEACE,t);both=(esc and p) or neg or soft;lv='High' if set(co)&{'US','Iran','Israel','Taiwan','Russia'} else 'Medium'
+        soft=bool(re.search(SOFT,t,re.I)) or bool(esc and (not W(ACT,t) or re.search(POSS,t,re.I)));p=W(PEACE,t);both=(esc and p) or neg or soft;lv='High' if set(co)&{'US','Iran','Israel','Taiwan','Russia'} else 'Medium'
         if soft or (p and W(r'possible|hopes?|may|could',t)):lv='Medium'
         if both:why='About a conflict, but the headline is not a clear new event.'
         elif p:d={'gold':'Bearish','us100':'Bullish','us30':'Bullish'};why='Less war risk usually takes safe-haven demand off gold.'
         else:d={'gold':'Bullish','us100':'Bearish','us30':'Bearish'};why='War risk usually helps gold and hurts stocks. Higher yields can cancel it.'
         if set(co)&OILY and not both:d['wti']='Bearish' if p else 'Bullish'
-    elif (infl or jobs) and (us or not foreign):
+    elif (infl or jobs) and (us or (not foreign and W(r'PCE|payrolls?|NFP|jobless claims|JOLTS|ADP',t))):
         lv='Medium' if pre else 'High'
         if not pre and up and not dn:d=dict(hawk) if infl else {'gold':'Bearish','dxy':'Bullish','us10y':'Up'};why='A stronger number usually lifts yields and the dollar, which weighs on gold.'
         elif not pre and dn and not up:d=dict(dove) if infl else {'gold':'Bullish','dxy':'Bearish','us10y':'Down'};why='A softer number usually lowers yields and the dollar, which helps gold.'
         else:why='Key US data for rates. Compare the number with the forecast.'
     elif fed and (us or not foreign):
+        if re.search(SOFT,t,re.I):pre=True
         lv='Medium' if pre else 'High'
         if not pre and up and not dn:d=dict(hawk);why='Higher rate expectations usually lift the dollar and weigh on gold.'
         elif not pre and dn and not up:d=dict(dove);why='Lower rate expectations usually weigh on the dollar and help gold.'
@@ -73,7 +76,7 @@ def read(t,src):
     elif tar:lv='High' if us else 'Medium';why='Trade policy can move stocks and the dollar. Direction depends on the details.'
     elif W(r'intervention|intervenes?',t):lv='High';why='Currency intervention can move the dollar quickly.'
     elif data and (us or not foreign):lv='Medium';why='US data. Compare the number with the forecast.'
-    elif foreign and (infl or data or W(r'ECB|BOJ|BOE|PBOC|RBA|rates?',t)):lv='Low' if src in('ECB','Bank of England') and not W(r'monetary policy|decision|rate',t) else 'Medium';why='Matters for gold and the dollar through other currencies.'
+    elif (foreign or infl or jobs) and (infl or jobs or data or W(r'ECB|BOJ|BOE|PBOC|RBA|rates?',t)):lv='Low' if src in('ECB','Bank of England') and not W(r'monetary policy|decision|rate',t) else 'Medium';why='Data or policy outside the US, or the country is not named. The effect on gold is indirect.'
     elif W(r'gold|bullion',t):lv='Medium';why='About gold. The headline gives no clear direction.'
     elif W(r'oil|OPEC\+?|crude',t):lv='Medium';why='Oil feeds into inflation and yields.'
     return lv,d,why,co[:2]
