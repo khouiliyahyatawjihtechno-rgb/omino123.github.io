@@ -3,8 +3,24 @@ import sys,re,json,html,hashlib,urllib.request,datetime as dt
 import xml.etree.ElementTree as X
 from email.utils import parsedate_to_datetime
 from concurrent.futures import ThreadPoolExecutor
-G={'CNBC','Al Jazeera','ABC News','Fox Business'}
-F=[('CNBC','https://www.cnbc.com/id/100003114/device/rss/rss.html'),('CNBC','https://www.cnbc.com/id/20910258/device/rss/rss.html'),('CNBC','https://www.cnbc.com/id/100727362/device/rss/rss.html'),('Al Jazeera','https://www.aljazeera.com/xml/rss/all.xml'),('ABC News','https://feeds.abcnews.com/abcnews/moneyheadlines'),('ABC News','https://feeds.abcnews.com/abcnews/internationalheadlines'),
+G={'Bloomberg','MarketWatch','WSJ','Financial Times','New York Times','Nikkei Asia','OilPrice','Mining.com','Yahoo Finance','Bank of Japan','CNBC','Al Jazeera','ABC News','Fox Business'}
+F=[('Bloomberg', 'https://feeds.bloomberg.com/markets/news.rss'),
+('Bloomberg', 'https://feeds.bloomberg.com/economics/news.rss'),
+('Bloomberg', 'https://feeds.bloomberg.com/politics/news.rss'),
+('MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_realtimeheadlines'),
+('MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_bulletins'),
+('MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_topstories'),
+('WSJ', 'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain'),
+('WSJ', 'https://feeds.content.dowjones.io/public/rss/RSSWorldNews'),
+('WSJ', 'https://feeds.content.dowjones.io/public/rss/socialeconomyfeed'),
+('Financial Times', 'https://www.ft.com/markets?format=rss'),
+('New York Times', 'https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml'),
+('Nikkei Asia', 'https://asia.nikkei.com/rss/feed/nar'),
+('OilPrice', 'https://oilprice.com/rss/main'),
+('Mining.com', 'https://www.mining.com/feed/'),
+('Yahoo Finance', 'https://finance.yahoo.com/news/rssindex'),
+('Bank of Japan', 'https://www.boj.or.jp/en/rss/whatsnew.xml'),
+('CNBC','https://www.cnbc.com/id/100003114/device/rss/rss.html'),('CNBC','https://www.cnbc.com/id/20910258/device/rss/rss.html'),('CNBC','https://www.cnbc.com/id/100727362/device/rss/rss.html'),('Al Jazeera','https://www.aljazeera.com/xml/rss/all.xml'),('ABC News','https://feeds.abcnews.com/abcnews/moneyheadlines'),('ABC News','https://feeds.abcnews.com/abcnews/internationalheadlines'),
 ('investingLive','https://investinglive.com/feed/news'),('FXStreet','https://www.fxstreet.com/rss/news'),
 ('Fox Business','https://moxie.foxbusiness.com/google-publisher/economy.xml'),('Fox Business','https://moxie.foxbusiness.com/google-publisher/markets.xml'),
 ('Federal Reserve','https://www.federalreserve.gov/feeds/press_all.xml'),('Fed speeches','https://www.federalreserve.gov/feeds/speeches.xml'),
@@ -98,7 +114,7 @@ def main(old,out):
         seen.add(k);I.append({'t':w.strftime('%Y-%m-%dT%H:%MZ'),'text':t,'url':u,'src':s,'level':l,'dir':d,'why':y,'co':c})
     names={};
     for (n,_),(r,x) in zip(F,R):names.setdefault(n,[]).append(x is None)
-    json.dump({'checked':now.strftime('%Y-%m-%dT%H:%M:%SZ'),'ok':sum(any(v) for v in names.values()),'of':len(names),'items':I[:150]},open(out,'w'),ensure_ascii=False,separators=(',',':'))
+    json.dump({'checked':now.strftime('%Y-%m-%dT%H:%M:%SZ'),'ok':sum(any(v) for v in names.values()),'of':len(names),'feeds':[[f[0],f[1].split('/')[2]+'/…/'+f[1].split('/')[-1],len(r),x or 'ok',max((i[0] for i in r),default=now).strftime('%m-%dT%H:%M') if r else ''] for f,(r,x) in zip(F,R)],'items':I[:250]},open(out,'w'),ensure_ascii=False,separators=(',',':'))
     for f,(r,x) in zip(F,R):print(f[0],len(r),x or 'ok')
     print(len(I),'items');return any(x is None for _,x in R)
 if __name__=='__main__':sys.exit(0 if main(sys.argv[1],sys.argv[2]) else 1)
