@@ -7,7 +7,7 @@ G={'Bloomberg','MarketWatch','WSJ','Financial Times','New York Times','Nikkei As
 F=[('Bloomberg', 'https://feeds.bloomberg.com/markets/news.rss'),
 ('Bloomberg', 'https://feeds.bloomberg.com/economics/news.rss'),
 ('Bloomberg', 'https://feeds.bloomberg.com/politics/news.rss'),
-('MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_realtimeheadlines'),
+
 ('MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_bulletins'),
 ('MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_topstories'),
 ('WSJ', 'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain'),
@@ -15,17 +15,17 @@ F=[('Bloomberg', 'https://feeds.bloomberg.com/markets/news.rss'),
 ('WSJ', 'https://feeds.content.dowjones.io/public/rss/socialeconomyfeed'),
 ('Financial Times', 'https://www.ft.com/markets?format=rss'),
 ('New York Times', 'https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml'),
-('Nikkei Asia', 'https://asia.nikkei.com/rss/feed/nar'),
+
 ('OilPrice', 'https://oilprice.com/rss/main'),
-('Mining.com', 'https://www.mining.com/feed/'),
-('Yahoo Finance', 'https://finance.yahoo.com/news/rssindex'),
+
+
 ('Bank of Japan', 'https://www.boj.or.jp/en/rss/whatsnew.xml'),
 ('CNBC','https://www.cnbc.com/id/100003114/device/rss/rss.html'),('CNBC','https://www.cnbc.com/id/20910258/device/rss/rss.html'),('CNBC','https://www.cnbc.com/id/100727362/device/rss/rss.html'),('Al Jazeera','https://www.aljazeera.com/xml/rss/all.xml'),('ABC News','https://feeds.abcnews.com/abcnews/moneyheadlines'),('ABC News','https://feeds.abcnews.com/abcnews/internationalheadlines'),
-('investingLive','https://investinglive.com/feed/news'),('FXStreet','https://www.fxstreet.com/rss/news'),
+('investingLive','https://investinglive.com/feed/news'),
 ('Fox Business','https://moxie.foxbusiness.com/google-publisher/economy.xml'),('Fox Business','https://moxie.foxbusiness.com/google-publisher/markets.xml'),
 ('Federal Reserve','https://www.federalreserve.gov/feeds/press_all.xml'),('Fed speeches','https://www.federalreserve.gov/feeds/speeches.xml'),
 ('BLS','https://www.bls.gov/feed/bls_latest.rss'),('BEA','https://apps.bea.gov/rss/rss.xml'),('ECB','https://www.ecb.europa.eu/rss/press.html'),
-('Bank of England','https://www.bankofengland.co.uk/rss/news'),('EIA','https://www.eia.gov/rss/press_rss.xml')]
+('Bank of England','https://www.bankofengland.co.uk/rss/news'),]
 W=lambda p,s:re.search(r'\b(?:'+p+r')\b',s,re.I)
 C=[('US',r'(?-i:US)|American|U\.S\.|United States|(?-i:Fed)|FOMC|Federal Reserve|Trump|White House|Treasury|Treasuries|Dow|Nasdaq|S&P|Wall Street|Dallas Fed|Case-Shiller'),('Iran','Iran|Iranian|Tehran|Hormuz'),('Israel','Israel|Israeli|Gaza'),('Russia','Russia|Russian|Moscow|Putin'),('Ukraine','Ukraine|Kyiv'),('China','China|Chinese|PBOC|Beijing|Hong Kong|Yuan'),('Japan','Japan|Japanese|BOJ|Yen|Tokyo'),('Euro area','ECB|Eurozone|Euro area|Germany|German|France|French|Spain|Spanish|Italy|Italian|EU'),('UK',r'UK|U\.K\.|Britain|British|BOE|Bank of England'),('Canada','Canada|Canadian|BOC'),('Australia','Australia|Australian|RBA'),('India','India|Indian|RBI'),('Cuba','Cuba|Cuban'),('Venezuela','Venezuela'),('Taiwan','Taiwan|Taiwanese'),('South Korea','South Korea|Korean|BOK|Seoul|Kospi'),('Turkey','Turkey|Turkish'),('Mexico','Mexico|Mexican'),('Brazil','Brazil|Brazilian'),('Switzerland','Swiss|Switzerland|SNB'),('New Zealand','New Zealand|RBNZ'),('Argentina','Argentina'),('South Africa','South Africa'),('Indonesia','Indonesia|Indonesian'),('Nigeria','Nigeria'),('Saudi Arabia','Saudi|OPEC'),('Syria','Syria|Syrian'),('Lebanon','Lebanon'),('Iraq','Iraq|Iraqi')]
 ACT=r"strikes|attacks|hits|launch\w*|fires|invades|seizes|kills?|killed|explodes?|catch fire|blockades?|steps up strikes|strike hit|under attack|declares war|more strikes|shoots down|bombs?|bombed|bombs"
